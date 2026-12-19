@@ -2,6 +2,10 @@
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>অ্যাডবাজার</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#e2136e">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f6f7fb;--c:#fff;--tx:#1b1f2a;--mu:#667085;--pr:#e2136e;--ok:#12a150;--wa:#d9890b;--no:#d92d20;--bd:#e4e7ec}
 @media(prefers-color-scheme:dark){:root{--bg:#111318;--c:#1b1e26;--tx:#eef0f4;--mu:#9aa3b2;--bd:#2c313c}}
@@ -13,11 +17,13 @@ button{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:10px 
 button.s{background:var(--bd);color:var(--tx);margin:6px 6px 0 0}button.g{background:var(--ok);color:#fff}button.r{background:var(--no);color:#fff}
 .tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;margin:0;background:var(--c);color:var(--tx);border:1px solid var(--bd)}.tabs .on{background:var(--pr);color:#fff;border-color:var(--pr)}
 .b{padding:2px 10px;border-radius:99px;font-size:12px;color:#fff}.pending{background:var(--wa)}.approved,.live{background:var(--ok)}.rejected{background:var(--no)}
+.hero{background:linear-gradient(135deg,#e2136e,#7b2ff7);color:#fff;border-radius:16px;padding:18px;margin:10px 0 14px}.hero b{font-size:18px;display:block;margin-bottom:4px}.hero span{font-size:13px;opacity:.92}
 .mu{color:var(--mu);font-size:13px}.note{background:var(--bg);border-radius:10px;padding:10px;font-size:13px;margin-top:10px}
 img.m,video.m{max-width:100%;border-radius:10px;margin:8px 0}[hidden]{display:none!important}
 </style></head><body><div class="w">
 <select id="lg" style="width:auto;float:right"><option value="bn">বাংলা</option><option value="en">English</option></select>
 <h2>📢 অ্যাডবাজার</h2>
+<div class="hero"><b data-t="h1"></b><span data-t="h2"></span></div>
 
 <div id="login" class="card">
  <button id="gb" data-t="g"></button>
@@ -40,7 +46,7 @@ img.m,video.m{max-width:100%;border-radius:10px;margin:8px 0}[hidden]{display:no
   <select id="mt2"><option value="up" data-t="up"></option><option value="url" data-t="url"></option></select>
   <div id="upb"><label data-t="fl"></label><input id="file" type="file" accept="image/*,video/*"></div>
   <div id="urb" hidden><label data-t="mu"></label><input id="murl" inputmode="url" placeholder="https://"></div>
-  <label data-t="l5"></label><input id="bg" type="number" min="100" value="500">
+  <label data-t="l5"></label><input id="bg" type="number" min="100" value="500" oninput="tt()"><label data-t="dd"></label><input id="dy" type="number" min="1" max="90" value="7" oninput="tt()"><div class="note"><span data-t="tot"></span> <b id="tv"></b></div>
   <label data-t="l6"></label><select id="me"><option value="bKash">bKash / বিকাশ</option><option value="Nagad">Nagad / নগদ</option></select>
   <div class="note"><span data-t="pay"></span> <b id="num"></b></div>
   <label>TrxID</label><input id="tr" autocapitalize="characters">
@@ -66,10 +72,11 @@ const USE_UPLOAD=false; // Storage (Blaze) চালু করলে true কর
 /* ================================ */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const L={bn:{terms:"শর্তাবলী ও রিফান্ড নীতি",agree:"আমি শর্তাবলী পড়েছি ও মেনে নিচ্ছি",needag:"আগে শর্তাবলীতে সম্মতি দিন।",ctc:"যোগাযোগ:",tb:"১. যা চলবে না: জুয়া, প্রতারণা বা ভুয়া অফার, নকল পণ্য, অবৈধ ওষুধ, প্রাপ্তবয়স্কদের বিষয়বস্তু, ঘৃণা বা সহিংসতা, এবং অনুমতি ছাড়া অন্যের ছবি, লোগো বা ভিডিও।\n২. অ্যাডমিন যেকোনো অ্যাড বাতিল করতে পারবে।\n৩. অ্যাড চলে Facebook, YouTube ও Google-এর নিজস্ব নীতি মেনে। তারা অনুমোদন না দিলে অ্যাড চলবে না।\n৪. বিক্রি, ক্লিক বা ফলাফলের কোনো নিশ্চয়তা দেওয়া হয় না।\n৫. রিফান্ড: অ্যাড বাতিল হলে বা চালু করা না গেলে পেমেন্ট ফেরত দেওয়া হবে। একবার চালু হয়ে গেলে ফেরত হবে না।\n৬. ভুল বা মিথ্যা TrxID দিলে অ্যাড বাতিল হবে।",g:"Google দিয়ে সাইন-ইন",ph:"অথবা ফোন নম্বর (দেশের কোডসহ)",so:"OTP পাঠান",vo:"যাচাই করুন",lo:"সাইন-আউট",t1:"নতুন অ্যাড",t2:"আমার অ্যাড",t3:"অ্যাডমিন",l1:"শিরোনাম",l2:"অ্যাডের লেখা",l3:"গন্তব্য লিংক (যেখানে গিয়ে পুরোটা পড়বে)",l4:"কোথায় চলবে",all:"সব প্ল্যাটফর্ম",mt:"ছবি/ভিডিও",up:"ফাইল আপলোড",url:"লিংক দেব",fl:"ছবি বা ভিডিও ফাইল",mu:"ছবি/ভিডিওর লিংক (https://)",l5:"বাজেট (টাকা)",l6:"পেমেন্ট মাধ্যম",pay:"এই নম্বরে Send Money করুন:",sub:"জমা দিন",pending:"যাচাই চলছে",approved:"অ্যাপ্রুভড",rejected:"বাতিল",live:"চলছে",ok:"জমা হয়েছে। অ্যাডমিন যাচাই করবে।",bad:"সব ঘর পূরণ করুন, লিংক https:// দিয়ে হবে, বাজেট কমপক্ষে ১০০।",big:"ফাইল অনেক বড়।",none:"কোনো অ্যাড নেই।",ap:"অ্যাপ্রুভ",rj:"বাতিল",lv:"চালু করেছি",up2:"আপলোড হচ্ছে..."},
-en:{terms:"Terms & refund policy",agree:"I have read and accept the terms",needag:"Please accept the terms first.",ctc:"Contact:",tb:"1. Not allowed: gambling, scams or fake offers, counterfeit goods, illegal drugs, adult content, hate or violence, and images, logos or videos used without permission.\n2. The admin may reject any ad.\n3. Ads run under the policies of Facebook, YouTube and Google. If they do not approve an ad, it will not run.\n4. No guarantee of sales, clicks or results.\n5. Refund: if an ad is rejected or cannot be started, the payment is refunded. Once an ad is live, it is not refundable.\n6. A wrong or false TrxID will cause the ad to be rejected.",g:"Sign in with Google",ph:"Or phone number (with country code)",so:"Send OTP",vo:"Verify",lo:"Sign out",t1:"New ad",t2:"My ads",t3:"Admin",l1:"Title",l2:"Ad text",l3:"Destination link (full details page)",l4:"Where to run",all:"All platforms",mt:"Photo / video",up:"Upload file",url:"Use a link",fl:"Image or video file",mu:"Image/video link (https://)",l5:"Budget (BDT)",l6:"Payment method",pay:"Send Money to:",sub:"Submit",pending:"Under review",approved:"Approved",rejected:"Rejected",live:"Live",ok:"Submitted. Admin will review it.",bad:"Fill all fields, link must be https://, min budget 100.",big:"File is too large.",none:"No ads.",ap:"Approve",rj:"Reject",lv:"Mark live",up2:"Uploading..."}};
+const L={bn:{h1:"আপনার বিজ্ঞাপন, হাজার মানুষের কাছে",h2:"ছবি বা ভিডিওর লিংক দিন, বিকাশ বা নগদে পেমেন্ট করুন, যাচাইয়ের পর আপনার অ্যাড চলবে।",terms:"শর্তাবলী ও রিফান্ড নীতি",agree:"আমি শর্তাবলী পড়েছি ও মেনে নিচ্ছি",needag:"আগে শর্তাবলীতে সম্মতি দিন।",ctc:"যোগাযোগ:",tb:"১. যা চলবে না: জুয়া, প্রতারণা বা ভুয়া অফার, নকল পণ্য, অবৈধ ওষুধ, প্রাপ্তবয়স্কদের বিষয়বস্তু, ঘৃণা বা সহিংসতা, এবং অনুমতি ছাড়া অন্যের ছবি, লোগো বা ভিডিও।\n২. অ্যাডমিন যেকোনো অ্যাড বাতিল করতে পারবে।\n৩. অ্যাড চলে Facebook, YouTube ও Google-এর নিজস্ব নীতি মেনে। তারা অনুমোদন না দিলে অ্যাড চলবে না।\n৪. বিক্রি, ক্লিক বা ফলাফলের কোনো নিশ্চয়তা দেওয়া হয় না।\n৫. রিফান্ড: অ্যাড বাতিল হলে বা চালু করা না গেলে পেমেন্ট ফেরত দেওয়া হবে। একবার চালু হয়ে গেলে ফেরত হবে না।\n৬. ভুল বা মিথ্যা TrxID দিলে অ্যাড বাতিল হবে।",g:"Google দিয়ে সাইন-ইন",ph:"অথবা ফোন নম্বর (দেশের কোডসহ)",so:"OTP পাঠান",vo:"যাচাই করুন",lo:"সাইন-আউট",t1:"নতুন অ্যাড",t2:"আমার অ্যাড",t3:"অ্যাডমিন",l1:"শিরোনাম",l2:"অ্যাডের লেখা",l3:"গন্তব্য লিংক (যেখানে গিয়ে পুরোটা পড়বে)",l4:"কোথায় চলবে",all:"সব প্ল্যাটফর্ম",mt:"ছবি/ভিডিও",up:"ফাইল আপলোড",url:"লিংক দেব",fl:"ছবি বা ভিডিও ফাইল",mu:"ছবি/ভিডিওর লিংক (https://)",l5:"দৈনিক বাজেট (টাকা)",dd:"কত দিন চলবে (১-৯০)",tot:"মোট পেমেন্ট:",dd2:"দিন",l6:"পেমেন্ট মাধ্যম",pay:"এই নম্বরে Send Money করুন:",sub:"জমা দিন",pending:"যাচাই চলছে",approved:"অ্যাপ্রুভড",rejected:"বাতিল",live:"চলছে",ok:"জমা হয়েছে। অ্যাডমিন যাচাই করবে।",bad:"সব ঘর পূরণ করুন, লিংক https:// দিয়ে হবে, দৈনিক বাজেট কমপক্ষে ১০০ ও দিন ১ থেকে ৯০।",big:"ফাইল অনেক বড়।",none:"কোনো অ্যাড নেই।",ap:"অ্যাপ্রুভ",rj:"বাতিল",lv:"চালু করেছি",up2:"আপলোড হচ্ছে..."},
+en:{h1:"Your ad, in front of thousands",h2:"Add your image or video link, pay by bKash or Nagad, and your ad runs after review.",terms:"Terms & refund policy",agree:"I have read and accept the terms",needag:"Please accept the terms first.",ctc:"Contact:",tb:"1. Not allowed: gambling, scams or fake offers, counterfeit goods, illegal drugs, adult content, hate or violence, and images, logos or videos used without permission.\n2. The admin may reject any ad.\n3. Ads run under the policies of Facebook, YouTube and Google. If they do not approve an ad, it will not run.\n4. No guarantee of sales, clicks or results.\n5. Refund: if an ad is rejected or cannot be started, the payment is refunded. Once an ad is live, it is not refundable.\n6. A wrong or false TrxID will cause the ad to be rejected.",g:"Sign in with Google",ph:"Or phone number (with country code)",so:"Send OTP",vo:"Verify",lo:"Sign out",t1:"New ad",t2:"My ads",t3:"Admin",l1:"Title",l2:"Ad text",l3:"Destination link (full details page)",l4:"Where to run",all:"All platforms",mt:"Photo / video",up:"Upload file",url:"Use a link",fl:"Image or video file",mu:"Image/video link (https://)",l5:"Daily budget (BDT)",dd:"How many days (1-90)",tot:"Total to pay:",dd2:"days",l6:"Payment method",pay:"Send Money to:",sub:"Submit",pending:"Under review",approved:"Approved",rejected:"Rejected",live:"Live",ok:"Submitted. Admin will review it.",bad:"Fill all fields, link must be https://, min daily budget 100, days 1 to 90.",big:"File is too large.",none:"No ads.",ap:"Approve",rj:"Reject",lv:"Mark live",up2:"Uploading..."}};
 let lang=(navigator.language||"bn").slice(0,2);if(!L[lang])lang="bn";const T=k=>L[lang][k]||k;
-function ap(){document.documentElement.lang=lang;$("lg").value=lang;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T(e.dataset.t));$("num").textContent=PAY_NUM;$("ft").textContent=T("ctc")+" "+CONTACT;draw()}
+function tt(){$("tv").textContent="৳"+((+$("bg").value||0)*(+$("dy").value||0))}
+function ap(){tt();document.documentElement.lang=lang;$("lg").value=lang;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T(e.dataset.t));$("num").textContent=PAY_NUM;$("ft").textContent=T("ctc")+" "+CONTACT;draw()}
 $("lg").onchange=e=>{lang=e.target.value;ap()};
 
 firebase.initializeApp(FIREBASE_CONFIG);
@@ -97,7 +104,7 @@ function media(a){if(!a.media)return"";const u=esc(a.media);return a.mtype=="vid
 function card(a,adm){
  const link=/^https:\/\//.test(a.link)?`<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.link)}</a>`:esc(a.link);
  return `<div class="card"><b>${esc(a.title)}</b> <span class="b ${esc(a.status)}">${T(a.status)}</span>${media(a)}<div>${esc(a.text)}</div>
- <div class="mu">${esc(a.place=="all"?T("all"):a.place)} · ৳${esc(a.budget)} · ${esc(a.method)} ${esc(a.trx)}</div><div class="mu">${link}</div>
+ <div class="mu">${esc(a.place=="all"?T("all"):a.place)} · ৳${esc(a.budget)}${a.days?` (${esc(a.daily)}×${esc(a.days)} ${T("dd2")})`:""} · ${esc(a.method)} ${esc(a.trx)}</div><div class="mu">${link}</div>
  ${adm?`<div>${a.status=="pending"?`<button class="s g" data-i="${a.id}" data-a="approved">${T("ap")}</button><button class="s r" data-i="${a.id}" data-a="rejected">${T("rj")}</button>`:""}${a.status=="approved"?`<button class="s" data-i="${a.id}" data-a="live">${T("lv")}</button>`:""}</div>`:""}</div>`}
 function draw(){
  const k=(l)=>l.length?l.map(a=>card(a,false)).join(""):`<div class="card mu">${T("none")}</div>`;
@@ -108,9 +115,9 @@ function draw(){
 $("sub").onclick=async()=>{
  const f=$("file").files[0],up=$("mt2").value=="up",m=$("msg");
  if(!$("ag").checked){m.textContent=T("needag");return}
- const a={owner:me.uid,title:$("ti").value.trim(),text:$("tx").value.trim(),link:$("ln").value.trim(),place:$("pl").value,budget:+$("bg").value,method:$("me").value,trx:$("tr").value.trim(),status:"pending",at:Date.now(),media:"",mtype:""};
+ const a={owner:me.uid,title:$("ti").value.trim(),text:$("tx").value.trim(),link:$("ln").value.trim(),place:$("pl").value,daily:+$("bg").value,days:+$("dy").value,budget:(+$("bg").value)*(+$("dy").value),method:$("me").value,trx:$("tr").value.trim(),status:"pending",at:Date.now(),media:"",mtype:""};
  const murl=$("murl").value.trim();
- if(!a.title||!a.text||!a.trx||a.budget<100||!/^https:\/\//.test(a.link)||(!up&&murl&&!/^https:\/\//.test(murl))){m.textContent=T("bad");return}
+ if(!a.title||!a.text||!a.trx||a.daily<100||!(a.days>=1&&a.days<=90)||!/^https:\/\//.test(a.link)||(!up&&murl&&!/^https:\/\//.test(murl))){m.textContent=T("bad");return}
  if(up&&f&&f.size>MAX_MB*1048576){m.textContent=T("big");return}
  try{
   if(up&&f){m.textContent=T("up2");const r=stg.ref(`ads/${me.uid}/${Date.now()}_${f.name.replace(/[^\w.-]/g,"_")}`);await r.put(f);a.media=await r.getDownloadURL();a.mtype=f.type.startsWith("video")?"video":"image"}

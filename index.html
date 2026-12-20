@@ -159,7 +159,7 @@ function card(a,adm){
   else if(a.status=="approved")bs=btn("live","",T("lv"));
   else if(a.status=="live")bs=btn("done","",T("dn"));
   else if(a.status=="rejected"&&!a.refunded)bs=btn("refund","",T("rf"));
-  const f=["f_title","f_text","f_link","f_media","f_place","f_daily","f_days"].map(k=>{const v=fval(a,k);return v?`<div class="mu" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${T(k)}: ${esc(String(v).slice(0,50))}</span><button type="button" class="s" data-c="${a.id}|${k}">${T("cpy")}</button></div>`:""}).join("");
+  const f=["f_title","f_text","f_link","f_media","f_place","f_daily","f_days"].map(k=>{const v=fval(a,k);return v?`<div class="mu" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="min-width:0;word-break:break-all">${T(k)}: ${esc(String(v).slice(0,50))}</span><button type="button" class="s" style="flex:none;margin:0" data-c="${a.id}|${k}">${T("cpy")}</button></div>`:""}).join("");
   adminBox=(a.proof?`<div><button type="button" class="s" data-p="${a.id}">${T("shv")}</button><div id="sp_${a.id}"></div></div>`:"")+(a.oname?`<div class="mu">👤 ${esc(a.oname)} · ${esc(a.ophone||"")} · ${esc(a.oemail||"")}</div>`:"")+`<div>${bs}</div>`+(["approved","live"].includes(a.status)?`<details style="margin-top:8px"><summary>${T("ck")}</summary>${f}<div class="note">${T("tip")}</div></details>`:"");
  }
  return `<div class="card"><b>${esc(a.title)}</b> <span class="b ${esc(a.status)}">${T(a.status)}</span>${rf}${media(a)}<div>${esc(a.text)}</div>
